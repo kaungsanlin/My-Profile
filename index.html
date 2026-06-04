@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix For My Girl 💚</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+        }
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+        
+        /* --- အသည်းပုံနှင့် စာသားအတွက် CSS ပြင်ဆင်ချက် --- */
+        #heart-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            text-align: center;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* လေးထောင့်အကွက် လုံးဝမဖြစ်စေရန် သန့်စင်ထားသော border box */
+        .heart-border {
+            position: relative;
+            width: 600px;
+            height: 550px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent !important;
+            box-shadow: none !important;
+            border: none !important;
+        }
+        
+        /* ခဏခဏ ပြန်ပေါ်/ပျောက် လုပ်နိုင်ရန် transition ညှိထားခြင်း */
+        .heart-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent !important;
+            box-shadow: none !important;
+            border: none !important;
+            transition: opacity 1.2s ease-in-out; 
+            opacity: 1;
+        }
+        
+        /* လေးထောင့်ကွက်ဖြစ်စေတဲ့ Shadow ကို လုံးဝဖြုတ်ထားတဲ့ အသည်းလိုင်းအပါးလေး */
+        .heart-path {
+            fill: none;
+            stroke: Red; /* Matrix မီးစိမ်းရောင် */
+            stroke-width: 1.0; 
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+        }
+
+        /* ပေါ်လာတိုင်း လိုင်းအသစ်ပြန်ဆွဲမည့် class animation */
+        .draw-animation {
+            animation: drawHeart 3s forwards ease-in-out;
+        }
+
+        @keyframes drawHeart {
+            from {
+                stroke-dashoffset: 1000;
+            }
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        /* စာသားကို အပေါ်အောက် ၃ ကြောင်းပုံစံချခြင်း */
+        .matrix-love-text {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 3.2rem; 
+            font-weight: 900;
+            color: #00ff66;
+            letter-spacing: 4px;
+            z-index: 3;
+            position: absolute;
+            text-shadow: 0 0 5px #00ff66, 
+                         0 0 15px #00ff66, 
+                         0 0 30px #00ff33;
+            animation: pulse 2s infinite ease-in-out;
+            width: 90%;
+            text-align: center;
+            line-height: 1.4; 
+            background: transparent !important;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.02); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.9; }
+        }
+
+        /* ဖုန်းမျက်နှာပြင်အတွက် အချိုးအစား ညှိချက် */
+        @media (max-width: 600px) {
+            .heart-border {
+                width: 360px;
+                height: 330px;
+            }
+            .matrix-love-text {
+                font-size: 1.8rem;
+                letter-spacing: 2px;
+                line-height: 1.5;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrixCanvas"></canvas>
+    
+    <div id="heart-container">
+        <div class="heart-border">
+            <svg class="heart-svg" id="heartSvg" viewBox="0 0 24 24">
+                <path class="heart-path draw-animation" id="heartPath" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <h1 class="matrix-love-text">
+                <span id="scramble-1"></span><br>
+                <span id="scramble-2"></span><br>
+                <span id="scramble-3"></span>
+            </h1>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            columns = canvas.width / fontSize;
+            rainDrops = Array(Math.floor(columns)).fill(1);
+        });
+
+        // မူရင်းဖိုင် index 12.html ရဲ့ Matrix စနစ်
+        const katakana = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789💖LOVE';
+        const alphabet = katakana.split('');
+
+        const fontSize = 16;
+        let columns = canvas.width / fontSize;
+        const rainDrops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00ff66';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                const x = i * fontSize;
+                const y = rainDrops[i] * fontSize;
+
+                if (Math.random() > 0.98) {
+                    ctx.fillStyle = '#fff';
+                } else {
+                    ctx.fillStyle = '#00ff66';
+                }
+
+                ctx.fillText(text, x, y);
+
+                if (y > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 30);
+
+        // --- Text Scramble စနစ် ---
+        const lines = [
+            
+            { element: document.getElementById('scramble-1'), target: "I" },
+            { element: document.getElementById('scramble-2'), target: "LOVE YOU" },
+            { element: document.getElementById('scramble-3'), target: "BABY" }
+        ];
+        
+        const customSymbols = '#_@-$__#&_+/+**@----'.split('');
+        let iteration = 0;
+        let scrambleInterval;
+        const heartSvg = document.getElementById('heartSvg');
+        const heartPath = document.getElementById('heartPath');
+
+        function startTextScramble() {
+            clearInterval(scrambleInterval);
+
+            scrambleInterval = setInterval(() => {
+                let allFinished = true;
+
+                lines.forEach((line) => {
+                    line.element.innerText = line.target
+                        .split("")
+                        .map((letter, index) => {
+                            if (line.target[index] === " ") return " ";
+
+                            if (index < iteration) {
+                                return line.target[index];
+                            }
+                            allFinished = false;
+                            return customSymbols[Math.floor(Math.random() * customSymbols.length)];
+                        })
+                        .join("");
+                });
+
+                if (allFinished || iteration >= 10) { 
+                    clearInterval(scrambleInterval);
+                    
+                    // ပထမအကြိမ် စာလုံးငြိမ်သွားရင် အသည်းပုံကို စတင်ဖျောက်ပါမယ်
+                    setTimeout(() => {
+                        heartSvg.style.opacity = '0';
+                        // ပျောက်ပြီးသွားရင် နောက်တစ်ကြိမ် random ပြန်ပေါ်ဖို့ စောင့်ကြည့်မည့် function ကို ခေါ်လိုက်ပါမယ်
+                        setupRandomHeartLoop();
+                    }, 1000);
+                }
+                
+                iteration += 1 / 3; 
+            }, 40);
+        }
+
+        // --- အသည်းပုံကို ခဏခဏ Random ပေါ်/ပျောက် လုပ်မည့် စနစ်အသစ် ---
+        function setupRandomHeartLoop() {
+            // ၅ စက္ကန့် ကနေ ၁၂ စက္ကန့် ကြားထဲမှာ random အချိန်တစ်ခု သတ်မှတ်ပါတယ်
+            const randomDelay = Math.random() * (2000 - 1000) + 1000;
+
+            setTimeout(() => {
+                // Animation အဟောင်းကို reset လုပ်ပြီး အသစ်ပြန်ဆွဲစေခြင်း
+                heartPath.classList.remove('draw-animation');
+                void heartPath.offsetWidth; // browser reflow trigger ဖြစ်အောင်လုပ်တာပါ
+                heartPath.classList.add('draw-animation');
+
+                // အသည်းပုံကို လင်းလာအောင် လုပ်ခြင်း
+                heartSvg.style.opacity = '1';
+
+                // ပေါ်လာပြီး ၄ စက္ကန့်ကြာရင် ငြင်သာစွာ ပြန်ဖျောက်ခြင်း
+                setTimeout(() => {
+                    heartSvg.style.opacity = '0';
+                    // ပျောက်သွားပြီးရင် နောက်ထပ် random ပေါ်ဖို့အတွက် loop ပြန်ပတ်ခြင်း
+                    setupRandomHeartLoop();
+                }, 800);
+
+            }, randomDelay);
+        }
+
+        // ကုဒ်စတင် Run ပါပြီ
+        startTextScramble();
+    </script>
+</body>
+</html>
